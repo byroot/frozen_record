@@ -64,6 +64,21 @@ describe 'querying' do
 
   describe '.find' do
 
+    it 'returns the first record matching the block' do
+      country = Country.find { |record| record.id > 1 }
+      expect(country.name).to eq('France')
+    end
+
+    it 'applies the scope before searching with a block' do
+      scope = Country.offset(1).limit(1)
+      expect(scope.find { |record| record.id > 0 }).to eq(Country.find(2))
+      expect(scope.find { |record| record.id == 3 }).to be_nil
+    end
+
+    it 'calls the fallback when no record matches the block' do
+      expect(Country.all.find(-> { :missing }) { false }).to eq(:missing)
+    end
+
     it 'allow to find records by id' do
       country = Country.find(1)
       expect(country.id).to be == 1

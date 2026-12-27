@@ -37,7 +37,12 @@ module FrozenRecord
       find_by(@klass.primary_key => id)
     end
 
-    def find(id)
+    def find(*args, &block)
+      return to_a.find(*args, &block) if block
+      find_with_id(*args)
+    end
+
+    def find_with_id(id)
       raise RecordNotFound, "Can't lookup record without ID" unless id
 
       scope = self
@@ -46,6 +51,7 @@ module FrozenRecord
       end
       scope.find_by_id(id) or raise RecordNotFound, "Couldn't find a record with ID = #{id.inspect}"
     end
+    private :find_with_id
 
     def find_by(criterias)
       where(criterias).first
