@@ -120,10 +120,16 @@ module FrozenRecord
         find_by(primary_key => id)
       end
 
-      def find(id)
+      def find(*args, &block)
+        return current_scope.find(*args, &block) if block
+        find_with_id(*args)
+      end
+
+      def find_with_id(id)
         raise RecordNotFound, "Can't lookup record without ID" unless id
         find_by(primary_key => id) or raise RecordNotFound, "Couldn't find a record with ID = #{id.inspect}"
       end
+      private :find_with_id
 
       def find_by(criterias)
         if criterias.size == 1
